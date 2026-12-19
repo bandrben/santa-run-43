@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Santa Run 43</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}img{max-width:100%}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f3f3f3);--mute:light-dark(#686868,#9a9a9a);--line:light-dark(#e4e4e4,#2a2a2a);--tile:light-dark(#f5f5f5,#1c1c1c);--red:#c8102e;--deep:#8e0a20;--done:light-dark(#f4f4f4,#181818);--hl:light-dark(#fff3c4,#3a3110);--lt:light-dark(#fff0b3,#4a3d0a);--ltk:light-dark(#5c4600,#ffd970)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* welcome */
+#welcome{min-height:100%;background:radial-gradient(120% 80% at 50% 30%,#d81a39,var(--deep));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding-block:calc(env(safe-area-inset-top,0px) + 32px) calc(env(safe-area-inset-bottom,0px) + 32px)}
+#welcome svg{width:min(68vw,300px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3))}
+#welcome h1{font:800 clamp(44px,12vw,64px)/1 "Barlow Condensed",sans-serif;margin:4px 0 0}
+#welcome p{margin:0;font-size:17px;opacity:.92}
+#welcome .co{font:600 15px/1.3 Barlow,sans-serif;opacity:.8}
+#go{margin-top:14px;min-height:62px;width:min(100%,360px);border:0;border-radius:16px;background:#fff;color:var(--red);font:800 26px/1 "Barlow Condensed",sans-serif;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.22)}
+#go:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.22)}
+#go:focus-visible{outline-color:#fff;outline-offset:4px}
+
+/* app header */
+header.top{background:var(--red);color:#fff;padding-block:calc(env(safe-area-inset-top,0px) + 14px) 14px;display:flex;align-items:center;gap:12px}
+header.top svg{flex:none;width:40px;height:40px}
+header.top b{font:800 26px/1 "Barlow Condensed",sans-serif;display:block}
+header.top span{font-size:14px;opacity:.9}
+.wrap{max-width:760px;margin:0 auto}
+h3{font:700 15px/1.2 Barlow,sans-serif;color:var(--mute);margin:20px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--tile);border:2px solid var(--line);border-radius:14px;padding:12px 10px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:center}
+.tile:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tile b{font:800 22px/1.05 "Barlow Condensed",sans-serif}
+.tile small{font-size:13px;color:var(--mute);font-weight:600}
+.tile.sel{background:var(--red);border-color:var(--red);color:#fff}
+.tile.sel small{color:#fff;opacity:.9}
+.tile.app{min-height:56px}
+.tile.app b{font-size:19px}
+.tile.app.sel{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mini{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.mini i{display:block;height:100%;background:var(--red)}
+.tile.sel .mini{background:rgba(255,255,255,.35)}.tile.sel .mini i{background:#fff}
+
+/* sticky progress */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:calc(10px + env(safe-area-inset-top,0px)) 10px;margin-top:20px}
+.row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.l{display:flex;align-items:baseline;gap:10px}
+.pct{font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.count{font:700 18px/1 "Barlow Condensed",sans-serif;color:var(--mute);white-space:nowrap}
+.which{font:700 15px/1.2 Barlow,sans-serif;text-align:right}
+.which button{all:unset;cursor:pointer;color:var(--red);font-size:14px;display:block;padding:4px 0}
+.track{height:10px;background:var(--line);border-radius:5px;margin-top:8px;overflow:hidden}
+.fill{height:100%;background:var(--red);width:0;transition:width .25s}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.allck{display:flex;align-items:center;gap:10px;min-height:44px;font:700 16px Barlow,sans-serif;cursor:pointer}
+.allck input,.thru input{width:26px;height:26px;margin:0;accent-color:var(--red);cursor:pointer}
+.next{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;min-height:60px;padding:8px 10px 8px 14px;border-radius:12px;background:var(--hl);border:2px solid var(--red)}
+.next:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.next:active{transform:scale(.985)}
+.next .tx{flex:1;font:600 13px/1.25 Barlow,sans-serif;color:var(--mute)}
+.next .tx b{display:block;font:700 19px/1.2 Barlow,sans-serif;color:var(--ink)}
+.next .tx em{display:block;font-style:normal;font-size:13px;color:var(--red)}
+.next .gobtn{flex:none;display:flex;align-items:center;gap:6px;background:var(--red);color:#fff;border-radius:10px;padding:10px 12px;font:800 18px/1 "Barlow Condensed",sans-serif}
+.next .gobtn svg{width:20px;height:20px}
+.next.fin{cursor:default;background:var(--done);border-color:var(--line)}
+.next.fin .tx b{color:var(--red)}
+
+/* steps */
+main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+h2{font:700 22px/1.15 "Barlow Condensed",sans-serif;margin:24px 0 4px;color:var(--red);display:flex;justify-content:space-between;gap:10px}
+h2 span{color:var(--mute);font-size:17px;font-weight:600;white-space:nowrap}
+.note{color:var(--mute);font-size:15px;margin:2px 0 6px}
+.banner{font:800 17px/1.2 "Barlow Condensed",sans-serif;color:#fff;background:var(--red);border-radius:8px;padding:8px 12px;margin:10px 0;text-align:center}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--line);display:flex;align-items:center}
+button.st{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex:1;min-height:60px;padding:8px 4px;cursor:pointer}
+button.st:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.box{flex:none;width:34px;height:34px;border:3px solid var(--mute);border-radius:8px;display:grid;place-items:center}
+.box svg{width:22px;height:22px;opacity:0}
+.dir{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:700 15px/1 Barlow,sans-serif}
+.dir.x{border-color:transparent;font-size:20px}
+.nm{flex:1;font-size:19px;font-weight:600}
+.nm em{display:block;font-style:normal;font-size:14px;color:var(--red);font-weight:600;margin-top:2px}
+.nm em i{font-style:normal;background:var(--lt);color:var(--ltk);border-radius:5px;padding:0 5px;white-space:nowrap}
+.thru{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:62px;min-height:60px;font:600 12px/1.1 Barlow,sans-serif;color:var(--mute);cursor:pointer;border-left:1px solid var(--line)}
+li.on{background:var(--done)}
+li.on .box{background:var(--red);border-color:var(--red)}
+li.on .box svg{opacity:1}
+li.on .nm,li.on .dir{color:var(--mute)}
+li.on .nm{text-decoration:line-through}
+li.cur{background:var(--hl)}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.foot button{font:600 16px Barlow,sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
+.foot button:disabled{opacity:.45;cursor:default}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="arm" d="M-17-19Q-30-58-64-94L0-72L64-94Q30-58 17-19Z" fill="#fff"/></defs></svg>
+<section id="welcome" class="pad">
+  <svg viewBox="-110 -110 220 220" aria-hidden="true">
+    <use href="#arm"/>
+    <use href="#arm" transform="rotate(90)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(270)"/>
+    <circle r="44" fill="#c8102e" stroke="#fff" stroke-width="7"/>
+    <text y="17" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="50">43</text>
+  </svg>
+  <h1>Santa Run 43</h1>
+  <p>Operation Santa 2026 route tracker</p>
+  <p class="co">West Windsor Volunteer Fire Co. #1 · Station 43</p>
+  <button id="go" type="button">Get started</button>
+</section>
+
+<div id="app" hidden>
+  <header class="top pad">
+    <svg viewBox="-110 -110 220 220" aria-hidden="true"><use href="#arm"/><use href="#arm" transform="rotate(90)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(270)"/><circle r="44" fill="#c8102e" stroke="#fff" stroke-width="9"/><text y="20" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="58">43</text></svg>
+    <div><b>Santa Run 43</b><span>Operation Santa 2026</span></div>
+  </header>
+  <div class="wrap pad" id="pick">
+    <h3>Night</h3><div class="tiles" id="dates"></div>
+    <h3>Route</h3><div class="tiles" id="routes"></div>
+    <h3 id="appH">Apparatus</h3><div class="tiles" id="apps"></div>
+  </div>
+  <div class="bar pad">
+    <div class="wrap">
+      <div class="row1"><div class="l"><div class="pct" id="pct">0%</div><div class="count" id="count"></div></div><div class="which"><span id="which"></span><button id="chg" type="button">Change route ↑</button></div></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="row2"><label class="allck"><input type="checkbox" id="all"> Check all</label></div>
+      <button type="button" class="next" id="next"></button>
+    </div>
+  </div>
+  <main class="wrap pad" id="main"></main>
+</div>
+
+<script>
+{
+const R={
+"12/17|1":`# Princeton Chase
+~ From Station 43
+L South Mill Rd
+R Village Rd West
+L Village Rd West
+R Village Rd West
+R Deerfield Dr
+R Ann’s Ct
+L Zeloof Dr
+L Jamieson Dr
+L Jamieson Pl|Do both cul-de-sacs
+L Zeloof Dr
+L Victoria Pl|U-turn @ cul-de-sac
+R Springhill Dr
+L Haskel Dr
+L Springhill Dr
+R Haskel Dr
+- Go to end and make U-turn|Edith Ct
+L Zeloof Dr
+L Deerfield Dr
+R Village Rd W
+# Windsor Ponds
+- 2nd Windsor Ponds entrance|From Village Rd W
+R Sterling Rd
+L Windsor Pond Rd
+- Continue on Windsor Pond Rd|Go past Stafford Dr
+R Stafford Dr|Across from Tudor Way
+L Windsor Pond Rd
+L Normandy Dr|U-turn @ end
+L Windsor Pond Rd
+L Warwick Rd
+R Warwick Rd|Bear right
+L York Rd|U-turn @ cul-de-sac
+L Regent Blvd
+L Village Rd W
+# Windsor Green
+L Woodhollow Rd|From Village Rd W
+L Lake Shore Dr
+R Woodhollow Rd|Skip 1st left onto Greene Dr – go to other end of Greene Dr
+L Greene Dr
+R Woodhollow Rd
+R North Post Rd|LIGHTS OFF · Bring Santa in
+L Village Rd W
+# Village Grande of Bear Creek
+L Grande Blvd
+R Pinflower Ln|Turn lights on · Go around Pinflower
+R Grande Blvd
+R Rainflower Ln|Go around Rainflower
+R Grande Blvd
+R Bear Creek Blvd
+R Tunicflower Ln|Go around Tunicflower
+R Bear Creek Blvd
+R Blanketflower Ln|Go around Blanketflower
+R Sunflower Ln
+R Bear Creek Blvd
+R Grande Blvd|Go around Grande Blvd
+R Mistflower Ln
+R Grande Blvd
+R Bear Creek Blvd
+R Maidenflower Ln|Go around Maidenflower
+L Bear Creek Blvd
+R Grande Blvd
+R Globeflower Ln|Go around Globeflower
+R Grande Blvd
+R Honeyflower Ln|Go around Honeyflower
+R Grande Blvd
+R Coneflower Ln|Go around Coneflower
+R Grande Blvd
+R Cardinal Flower Ln|Go around Cardinal
+R Grande Blvd|Turn lights off
+R Village Road East
+! Route ends – back to Station 43`,
+"12/17|2":`# From Station 43
+L South Mill Rd
+L Village Rd East
+R Edinburg Rd
+! Route starts
+L Dickens Dr
+L Edinburg Rd
+R Darvel Dr
+R Edinburg Rd
+L Howell Ct
+R Julia Ct
+R Howell Ct
+R Edinburg Rd
+# Jefferson Park
+L Galston Dr
+R Dunbar Dr|1st entrance
+L Huntly Dr
+R Dunbar Dr
+R Galston Dr
+R Conover Rd
+! Chief Appelget’s house
+# Dutchneck Estates
+~ Conover Rd → Yorkville Way
+L Yorkville Way
+R Highmont Dr
+- Cross Greenfield Dr S on Holman Ct
+R Greenfield Dr S
+R Yorkville Way
+R Conover Rd
+# Windsor Hunt
+~ Conover Rd → Aldrich Way
+R Aldrich Way
+R Ellsworth Dr|1st entrance · U-turn at cul-de-sac
+R Aldrich Way
+R Beardsly Ct
+R Aldrich Way
+R Conover Dr
+# Heatherfield West
+~ Conover Rd → Ginnie Lane
+R Ginnie Lane|2nd entrance
+R Orly Ct|U-turn at cul-de-sac
+R Ginnie Lane
+L Highpoint Place|Continue till end – U-turn at cul-de-sac
+R Sapphire Dr|Continue till end
+R Glacier Dr
+L Emerald Ct|Continue till end – U-turn @ cul-de-sac
+L Glacier Dr|Continue till end – U-turn @ cul-de-sac
+L Highpoint Pl
+L Ginnie Ln|Turn lights off
+R Conover Rd
+# South Post / Windsor Park
+~ Conover Rd → South Post Rd
+R South Post Rd
+R Banff Dr|Go till end · Turn lights on
+R Keystone Way
+R Garnet Lane|U-turn
+R South Post Rd|Turn lights off
+# New Village
+R Village Rd West
+- Continue on New Village Rd
+L Yellowstone Dr|U-turn · Turn lights on
+L New Village Rd
+L Marian Ct
+- Cross over New Village Rd to Marian Dr|U-turn
+R Dinsmore Lane
+L Ellsworth Dr
+L Akron Lane
+R New Village Rd
+L Tiffany Ct
+L New Village Rd|Turn lights off
+L Southfield Rd
+L Village Rd East|Turn lights on @ Grovers Farm
+- Cross Edinburg Rd|Past Dutch Neck School
+! Route ends – back to Station 43`,
+"12/17|3":`# From Station 43
+L South Mill Rd
+L Village Rd East
+R Southfield Rd
+L Village Rd East
+- Cross OTR
+! Route starts
+R Grande Blvd|Turn lights on
+R Rousillon Ct
+- Cross over to Elsinore Ct
+R Hamlet Dr|Turn lights off
+R Village Rd East
+L Oak Lane|Turn lights on
+R Hickory Corner Rd ext
+R South Lane
+- South Lane down to Windsor Edinburg Rd
+R Windsor Edinburg Rd|Turn lights off
+L OTR
+L Robbinsville Edinburg Rd
+R Line Rd|Turn lights on
+R Aspen Dr|Go around Aspen
+R Cottonwood Dr
+L Snowbird Ct|U-turn
+L Cottonwood Dr
+R Alta Ct|U-turn
+R Cottonwood Dr
+L Mercerville-Edinburg Rd|Turn lights off
+R South Post Rd|Turn lights on · U-turn at end
+R Mercerville-Edinburg Rd|Turn lights off
+L Cubberly Rd|Turn lights on
+L Line Rd|Turn lights off
+- Line Rd @ Windflower Rd|Turn lights on · Straight on Line Rd
+L Robbinsville Edinburg Rd|Turn lights off
+L OTR
+- U-turn at Mercer County College|Turn lights on
+! Stop @ Gary Tindall’s house
+- After passing the last house|Turn lights off · Continue on OTR
+L Newport Dr|Turn lights on
+- Go around Newport and across into Newport Ct
+L Newport Dr
+L OTR|Turn lights off
+L Emily Ct|Turn lights on
+R Sparrow Dr|Go around Sparrow
+R Sparrow Dr
+R Emily Ct|Go around Emily Ct
+R Eric Ct|Go around Eric
+L Shannon Way
+L Cardinal Dr
+L Colt Cir|Go around Colt
+L Finch Ct|Go around Finch
+- Cross over Colt Cir to Robin Cir
+R Danville Dr|Go around Danville
+L Jarrett Ct|Go around Jarrett
+L Danville Dr
+L Elkins Ct|Go around Elkins Ct
+L Danville Dr
+L Britt Ct|Go around Britt Ct
+L Danville Dr
+L Radford Ct|Go around Radford
+L Danville Dr
+L South Longfellow Dr|Go around South Longfellow
+L Browning Ct|Go around Browning
+L South Longfellow Dr
+- Cross New Village Rd to North Longfellow Dr
+L Shelley Ct|Go around Shelley
+L North Longfellow Dr
+L Milton Ct|Go around Milton
+L North Longfellow Dr|Go around North Longfellow
+R Chaucer Ct|Go around Chaucer
+R North Longfellow Dr
+L New Village Rd|Turn lights off
+L Stockton Lane|Turn lights on
+R Millbrook Dr
+- Straight into Chesapeake Ct|Go around Chesapeake
+R Millbrook Dr
+R Norfolk Ct|Go around Norfolk Ct
+R Millbrook Dr
+R Manassas Ct|Go around Manassas Ct
+R Millbrook Dr
+- Continue on to Richmond Ct|Go around Richmond
+R Millbrook Dr
+L Millbrook Dr
+L Norfolk Dr
+L Millbrook Dr
+R Stockton Lane|Turn lights off
+! Route ends – back to Station 43`,
+"12/18|4":`# From Station 43
+L South Mill Rd
+L Village Rd East
+R Southfield Rd
+L Village Rd East
+L OTR
+! Route starts
+# Townes at West Windsor
+L Thompson Dr|DO NOT turn on Jordan & Jackson
+L Justin Dr
+L American Pl
+- Exit development
+R OTR
+# Elements at West Windsor
+R Falstaff St|Turn lights on
+R San Marco St
+R Orleans St|Go around Orleans
+L Murano Dr|Go around Murano
+R Tuscany Dr
+R Orleans St
+R San Marco St|Turn lights off
+L Dantone Blvd
+- Continue straight at light to Dorchester Dr
+# Regency at West Windsor
+R Meade Dr|Turn lights on
+L Holtz Way
+R Cooper Ct
+R Cherry Ln
+L Meade Dr
+L Dorchester Dr|Exit neighborhood · Turn lights off
+L OTR
+R Pennington Rd|Turn lights on
+R Zaitz Farm Rd|Go around Zaitz Farm
+L Restrick Ct|Go around Restrick
+L Zaitz Farm Rd
+L Tanner Ct|Go around Tanner
+L Zaitz Farm Rd
+- Zaitz Farm onto Pleasant Valley Way
+R Jewel Rd|Go around Jewel
+R Rushton Ct|Go around Rushton
+R Jewel Rd
+R Pleasant Valley Way
+R Benjamin Ct|Go around Benjamin
+R Pleasant Valley Way
+L Zaitz Farm Rd
+R Stonewall Dr
+R Southfield Rd|Houses on left-hand side of road · CAREFUL!
+L Fairway Dr|Go around Fairway
+L Southfield Rd|Turn lights off
+L Westbrooke Blvd|Turn lights on
+L Woodland Ct|Go around Woodland
+L Diamond Ct|Go around Diamond
+L Woodland Ct
+R Westbrooke Blvd
+R Haverford Rd
+R Blackhawk Ct|Go around Blackhawk
+R Clauson Ct|Go around Clauson
+R Blackhawk Ct
+R Haverford Rd
+L Priory Rd
+L Millar Ct|Go around Millar
+L Priory Rd
+L Haverford Rd
+R Southfield Rd|Turn lights off
+! Route ends – back to Station 43`,
+"12/18|5":`# Hunters Run
+~ From Station 43
+! Route starts – lights on
+R South Mill Rd
+R Country Squire Ln
+L Spruce St
+L Sunset Ct
+- Cross Spruce St to Spruce St
+- Cross New Edinburg Rd → Hawthorne Dr
+R Dogwood Ct
+R Hawthorne Dr|U-turn @ end
+R Shadow Dr
+R Hawthorne Dr
+R Clarendon Ct
+R Hawthorne Dr
+L New Edinburg Rd
+L Westminster Dr
+R Westminster Ct
+R Westminster Dr
+- Across to Briarwood Dr
+L Briarwood Ct|Go around Briarwood
+- Straight onto Briarwood Dr|Go all the way down and U-turn at end
+L Lee Ct|Go around Lee
+L Briarwood Dr
+L Cranston Ct|Go around Cranston
+L Briarwood Dr
+L Wickford Ct|Go around Wickford
+L Briarwood Dr
+L Briarwood Dr|To New Edinburg
+L New Edinburg Rd|Turn lights off
+R Huntington Dr
+L Sheldon Ct
+L Huntington Dr
+L Guilford Ct
+L Huntington Dr
+R Evans Dr
+L Becket Ct
+L Evans Dr
+R Huntington Dr
+- Cross Lanwin Blvd to Providence Dr
+R Farmington Ct
+R Providence Dr
+R Taunton Ct
+R S Taunton Ct
+R Taunton Ct
+R Providence Dr|U-turn @ end
+R Howard Dr
+L Providence Dr
+R Howard Dr
+- Cross over Lanwin Blvd to Marblehead Dr
+R Marblehead Dr
+L Marblehead Ct
+L Marblehead Dr
+L Marblehead Dr
+L Lanwin Blvd
+R Cliffview Ct
+L Wynwood Ct
+L Cliffview Ct
+L Wynwood Dr
+R Bush Ct
+R Wynwood Dr
+R Rutland Ct
+R Wynwood Dr
+L Plymouth Ct
+L Wynwood Dr
+L Duxbury Ct
+L Wynwood Dr
+R Lanwin Blvd
+L Bridgewater Dr
+R Douglas Dr
+- Cross Bridgewater Dr into Chadwick Ct|U-turn
+R Bridgewater Dr
+R Foxboro Ct
+R Bridgewater Dr
+R Hardwick Ct
+R Bridgewater Dr
+R Bridgewater Dr
+L Lanwin Blvd
+L Partridge Run|U-turn @ cul-de-sac
+- Cross over Lanwin to Sleepy Hollow Ln|U-turn @ cul-de-sac
+R Lanwin Blvd
+L Concord Dr
+L Revere Ct
+L Revere Ct|To cul-de-sac
+L Concord Dr
+L Lanwin Blvd
+R Quail Ridge
+L Lanwin Blvd
+! Route ends – back to Station 43`,
+"12/18|6":`# Rabbit Hill Rd & Dey Farm
+~ From Station 43
+R South Mill Rd
+L South Mill Rd
+R North Mill Rd
+R Clarksville Rd
+R Cranbury Road
+R Rabbit Hill Rd|Route starts
+R Barrington Dr
+R Stratton Ct
+R Barrington Dr
+L Enfield Cir
+L Barrington Dr
+R Compton Ln
+R Barrington Dr
+R Wakefield Cir
+R Barrington Dr
+L Rabbit Hill Rd
+R Dey Farm Rd
+L Rabbit Hill Rd
+R Abbington Ln
+L Eaton Ct
+L Abbington Ln
+- Cross over Rabbit Hill to Bennington Dr
+# Kings Pt., Princeton View, WW Estates, Kings Pt East, Brookside
+L Saratoga Dr|From Bennington Dr
+L Kehoe Ct
+L Saratoga Dr
+R Ruthies Run
+R Saratoga Dr
+L Danny’s Way
+L Saratoga Dr
+L Hamilton Dr
+R Hudson Ct
+R Hamilton Dr
+R Stark Ct
+R Hamilton Dr|U-turn @ cul-de-sac
+L Schuyler Dr
+R Bennington Dr
+L Madison Dr
+R Hunt Ct
+R Madison Dr
+R Saratoga Dr
+- Cross over Bennington Dr to Saratoga Dr
+L Perrine Path|U-turn @ cul-de-sac
+L Doris St
+L Wilson Way N
+- Cross over Bennington Dr to Wilson Way S
+R W Kincaid Dr
+R Jean Ct
+R W Kincaid Dr
+L Tindall Trail
+R W Kincaid Dr
+R Alice Rd
+R Horace Ct|Do both cul-de-sacs
+R Alice Rd
+R W Kincaid Dr
+L Robert Dr
+L W Kincaid Dr
+R Glengarry Way
+L Gambrel Cir
+L Glengarry Way
+L Rowanberry Ct
+L Glengarry Way
+R Badford Ct
+R Glengarry Way
+L Davenport Dr
+L Roseland Ct
+L Davenport Dr
+L Findley Ln
+R W Kincaid Dr
+- Cross over Southfield Rd to E Kincaid Dr
+- U-turn @ end of E Kincaid Dr
+L Endicott Ln
+- U-turn @ end of Endicott Ln
+L Ayres Way
+R Southfield Rd
+! Route ends – back to Station 43`,
+"12/19|7":`# From Station 43
+R South Mill Rd
+L South Mill Rd
+! Route starts
+R Woodmere Way
+L Slayback Dr
+R Braemar Dr
+R Park Hill Terrace
+R Slayback Dr
+R Stonelea Dr
+R Manor Ridge Dr
+R Park Hill Terrace
+L Candlewood Dr
+R Kingsley Ct
+R Candlewood Dr
+L Cartwright Dr
+L Shadwell Ct
+L Cartwright Dr
+R Wheatston Ct
+R Cartwright Dr
+R Fairfax Ct
+R Cartwright Dr
+L Bentley Dr
+! Lights off – bring Santa in
+L Rt. 571
+R Hendrickson Dr|Opposite HSS
+! Lights on – Santa on top
+L North Mill Rd
+L Piedmont Dr
+L North Mill Rd
+R Clarksville Rd
+R Cranbury Rd
+R Perry Dr
+R Dean Ct
+R Perry Dr|U-turn @ cul-de-sac
+R Cranbury Rd|Turn lights off
+- Continue on to Cranbury Neck Rd
+R Nostrand Rd
+# Remington Circle
+L Sheridan Dr|Turn lights on
+R Remington Cir
+L Monroe Dr
+R Remington Cir
+R Randolph Ct
+L Remington Cir
+L Gates Ct
+L Remington Cir
+R Putnam Ct
+R Remington Cir
+R Sheridan Dr|Turn lights off
+L Southfield Rd
+! Route ends – back to Station 43`,
+"12/19|8":`# From Station 43
+! Route starts
+L South Mill Rd
+R Village Rd West
+R Penn-Lyle Rd
+R Cedar Ct|Go around Cedar
+R Penn-Lyle Rd
+R Woodmere Way
+R Strathmore Pl|Go around Strathmore
+- Across to Baylor Pl|Go around Baylor
+L Woodmere Way
+L Rider Pl|Go around Rider
+R Pennbrook Ct|Go around Pennbrook
+R Rider Pl
+L Woodmere Way
+R Cambridge Way
+R Auburn Pl|Go around Auburn
+R Oxford Ct|Go around Oxford
+R Auburn Pl
+- Across to Columbia Pl|Go around Columbia
+L Cambridge Way|Go around Cambridge
+R Amherst Way
+R Colgate Cir|Go around Colgate
+R Amherst Way
+R Wellesley Ct|Go around Wellesley
+R Amherst Way
+- Across to Amherst Way
+R Barnard Pl|Go around Barnard
+- Across to Stanford Pl|Go around Stanford
+L Amherst Way
+L Stuart Ln West|Go around Stuart Ln West
+- Across to Stuart Ln East
+- U-turn at end of Stuart Ln East|Go back up to Amherst Way
+R Amherst Way
+R Buchak Cir|Go around Buchak
+R Amherst Way|Go around Amherst
+R Brians Way into Brians Cir|Go around Brians
+L Stonybrook Way
+R Lenape Ln|Go around Lenape
+L Jason Ct|Go around Jason
+L Lenape Ln
+- Across to Grovers Ct|Go around Grovers
+L Stonybrook Way
+- Across to West Winds Dr
+R Wright Pl|Go around Wright Pl
+R West Winds Dr
+R Whitney Pl|Go around Whitney
+R West Winds Dr|Go around West Winds
+L Penn-Lyle Rd
+R Colonial Ave
+R University Way
+R Quaker Rd
+R Jeffrey Ln
+R University Way
+R Quaker Rd
+R Colonial Ave
+R Windsor Dr
+L Quaker Rd
+L Van Wyck Dr
+L Windsor Dr
+L Hathaway Dr
+R Windsor Dr
+R Harrison Ln|Go around Harrison
+R Windsor Dr
+R Rt 571|Turn lights off
+R South Mill Rd
+R Terry Ln|Turn lights on
+L Van Wyck Dr
+L Rumford Way
+R South Mill Rd|Turn lights off
+! Route ends – back to Station 43`,
+"12/19|9":`# Dutchneck, Windsor Hunt, Le Parc I & II, Village Rd West, South Mill Ct, Sunrise 2
+~ From Station 43
+L South Mill Rd
+R Village Rd West
+L Village Rd West
+R Village Rd West
+R North Post Rd
+! Route starts
+R Ward Rd
+L Margaret Ct
+- Cross over Ward Rd to Brendan Pl
+L Ward Rd
+L North Post Rd
+L Jacob Dr
+L Meadow Run Rd
+L Jacob Dr
+L Birchwood Ct
+R Lorrie Ln|U-turn @ end · Do both cul-de-sacs
+L Jill Dr
+R Jacob Dr|LIGHTS OFF @ Jacob–North Post
+L North Post Rd
+# Le Parc I
+L Le Parc Dr|From North Post Rd · LIGHTS ON
+R Almond Cir
+R Almond Ct
+R Almond Cir
+R Le Parc Dr
+R Elm Ct
+- Cross over Le Parc Dr to Redwood Ct
+L Le Parc Dr|U-turn @ end – Le Parc Ct
+L Eastern Dr
+L Poplar Ct
+L Eastern Dr
+L Walnut Ct
+- Cross over Eastern Dr to Chestnut Ct
+R Eastern Dr
+L Hickory Ct
+- Cross over Eastern Dr to Eastern Cir
+R Eastern Dr
+L Village Rd W
+# Le Parc II
+~ From Village Rd W (left @ St. David intersection, right on Village Rd W)
+R Reed Dr S
+- Cross over Village Rd W to Reed Dr N
+R Rosewood Ct|U-turn @ cul-de-sac
+R Reed Dr N
+R Woodbury Ct
+R Reed Dr N
+L Village Rd W
+R South Mill Ct
+L Village Rd W
+L Oakwood Way
+L Ardsley Ct
+- Continue onto Oakwood Way
+L Argyle Way
+R Penrose Ln
+L Argyle Way
+L Meridan Ct
+L Argyle Way
+L Oakwood Way
+R Brookfield Way
+L Greenfield Dr N
+R Brookfield Way|U-turn @ cul-de-sac
+R Pinewood Ct
+R Brookfield Way
+R Greenfield Dr N
+L New Village Rd
+! Route ends – back to Station 43`
+};
+const DATES=[["12/17","Thursday"],["12/18","Friday"],["12/19","Saturday"]];
+const APPS=["Engine 43","Ladder 43","Brush 43"];
+const keyOf=(d,r)=>d+'|'+r;
+const routesFor=d=>Object.keys(R).filter(k=>k.startsWith(d+'|')).map(k=>+k.split('|')[1]).sort((a,b)=>a-b);
+
+// parse
+const P={};
+for(const k in R){
+  const blocks=[];let steps=[];let cur=null;
+  for(const raw of R[k].split('\n')){const ln=raw.trim();if(!ln)continue;
+    const c=ln[0],rest=ln.slice(2);
+    if(c==='#'){cur={t:'sec',title:rest,items:[]};blocks.push(cur)}
+    else if(c==='~'){(cur||blocks[blocks.push({t:'sec',title:'',items:[]})-1]).items.push({t:'note',text:rest});cur=cur||blocks[blocks.length-1]}
+    else if(c==='!'){if(!cur){cur={t:'sec',title:'',items:[]};blocks.push(cur)}cur.items.push({t:'ban',text:rest})}
+    else{const[nm,nt]=rest.split('|');const s={t:'step',d:c==='-'?(/u-turn/i.test(nm)?'U':'X'):c,nm,nt:nt||'',i:steps.length};steps.push(s);if(!cur){cur={t:'sec',title:'',items:[]};blocks.push(cur)}cur.items.push(s)}
+  }
+  P[k]={blocks,steps};
+}
+
+// storage
+const SK='santarun43-v1';
+let st={p:{},a:{},sel:null};
+try{const v=JSON.parse(localStorage.getItem(SK));if(v&&typeof v==='object')st={p:v.p||{},a:v.a||{},sel:v.sel||null}}catch(e){}
+// bring over Friday Route 6 progress from the earlier single-route page
+try{const old=JSON.parse(localStorage.getItem('route6-1218'));if(old&&!st.p['12/18|6']){const off=[0,6,22];const arr=Object.keys(old).map(id=>{const[a,b]=id.split('-').map(Number);return off[a]+b}).filter(n=>n>=0&&n<P['12/18|6'].steps.length);if(arr.length)st.p['12/18|6']=arr;localStorage.removeItem('route6-1218')}}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
+
+let selD,selR;
+{const t=new Date(),md=String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0');
+ if(st.sel&&R[keyOf(st.sel.d,st.sel.r)]){selD=st.sel.d;selR=st.sel.r}
+ else{selD=DATES.some(d=>d[0]===md)?md:DATES[0][0];selR=routesFor(selD)[0]}}
+const undo={};
+const K=()=>keyOf(selD,selR);
+const doneSet=k=>new Set(st.p[k]||[]);
+const pctOf=k=>{const n=(st.p[k]||[]).length,t=P[k].steps.length;return Math.round(n/t*100)};
+function setDone(set,pushUndo=true){const k=K();if(pushUndo)(undo[k]=undo[k]||[]).push(st.p[k]?st.p[k].slice():[]);st.p[k]=[...set].sort((a,b)=>a-b);save();renderProgress();renderTiles()}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ck='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const sym={R:'R',L:'L',X:'→',U:'↻'};
+const lbl={R:'Right on ',L:'Left on ',X:'',U:''};
+const noteHtml=nt=>nt.split(' · ').map(p=>/light/i.test(p)?`<i>${esc(p)}</i>`:esc(p)).join(' · ');
+const $=id=>document.getElementById(id);
+
+function renderTiles(){
+  $('dates').innerHTML=DATES.map(([d,w])=>{const rs=routesFor(d),done=rs.filter(r=>pctOf(keyOf(d,r))===100).length;
+    return `<button type="button" class="tile${d===selD?' sel':''}" data-d="${d}" aria-pressed="${d===selD}"><b>${w}</b><small>(${d})</small><small>${done} of ${rs.length} done</small></button>`}).join('');
+  $('routes').innerHTML=routesFor(selD).map(r=>{const k=keyOf(selD,r),p=pctOf(k),a=st.a[k];
+    return `<button type="button" class="tile${r===selR?' sel':''}" data-r="${r}" aria-pressed="${r===selR}"><b>Route #${r}</b><small>${p}%${a?' · '+esc(a):''}</small><div class="mini"><i style="width:${p}%"></i></div></button>`}).join('');
+  const a=st.a[K()];
+  $('appH').textContent='Apparatus for Route #'+selR;
+  $('apps').innerHTML=APPS.map(x=>`<button type="button" class="tile app${a===x?' sel':''}" data-a="${x}" aria-pressed="${a===x}"><b>${x}</b></button>`).join('');
+}
+function renderRoute(){
+  const k=K(),{blocks}=P[k];
+  $('main').innerHTML=blocks.map((b,bi)=>{
+    const n=b.items.filter(x=>x.t==='step');
+    return `<section>${b.title?`<h2>${esc(b.title)}${n.length?`<span id="c${bi}"></span>`:''}</h2>`:''}${b.items.map(x=>{
+      if(x.t==='note')return `<p class="note">${esc(x.text)}</p>`;
+      if(x.t==='ban')return `<div class="banner">${esc(x.text)}</div>`;
+      return `<ul><li id="li${x.i}"><button class="st" type="button" data-i="${x.i}" aria-pressed="false" aria-label="${esc(lbl[x.d]+x.nm)}"><span class="box">${ck}</span><span class="dir${x.d==='R'||x.d==='L'?'':' x'}">${sym[x.d]}</span><span class="nm">${esc(x.nm)}${x.nt?`<em>${noteHtml(x.nt)}</em>`:''}</span></button><label class="thru"><input type="checkbox" id="t${x.i}" data-i="${x.i}" aria-label="Mark all steps through ${esc(x.nm)}"><span>Thru here</span></label></li></ul>`}).join('')}</section>`}).join('')+
+    `<div class="foot"><button type="button" id="undo">Undo last</button><button type="button" id="jump">Jump to next</button></div>`;
+  const d=DATES.find(x=>x[0]===selD);
+  $('which').textContent='Route #'+selR+' · '+d[1]+' ('+selD+')';
+  renderProgress();
+}
+let firstOpen=null;
+function renderProgress(){
+  const k=K(),{steps,blocks}=P[k],set=doneSet(k);
+  let pre=true;firstOpen=null;
+  for(const s of steps){const on=set.has(s.i);if(!on&&!firstOpen)firstOpen=s;pre=pre&&on;
+    const li=$('li'+s.i);li.classList.toggle('on',on);li.classList.remove('cur');
+    li.querySelector('.st').setAttribute('aria-pressed',on);$('t'+s.i).checked=pre}
+  if(firstOpen)$('li'+firstOpen.i).classList.add('cur');
+  blocks.forEach((b,bi)=>{const el=$('c'+bi);if(!el)return;const n=b.items.filter(x=>x.t==='step');el.textContent=n.filter(x=>set.has(x.i)).length+'/'+n.length});
+  const n=set.size,t=steps.length,p=Math.round(n/t*100);
+  $('pct').textContent=p+'%';$('count').textContent=n+' of '+t+' steps';
+  $('fill').style.width=(n/t*100)+'%';
+  const all=$('all');all.checked=n===t;all.indeterminate=n>0&&n<t;
+  const nx=$('next');nx.classList.toggle('fin',!firstOpen);nx.disabled=!firstOpen;
+  nx.setAttribute('aria-label',firstOpen?'Mark done: '+lbl[firstOpen.d]+firstOpen.nm:'Route complete');
+  nx.innerHTML=firstOpen?`<span class="tx">Next<b>${esc(lbl[firstOpen.d]+firstOpen.nm)}</b>${firstOpen.nt?`<em>${esc(firstOpen.nt)}</em>`:''}</span><span class="gobtn">${ck} Done</span>`:'<span class="tx"><b>Route complete</b>Back to Station 43</span>';
+  const u=$('undo');if(u)u.disabled=!(undo[k]&&undo[k].length);
+}
+function select(d,r){selD=d;selR=r;st.sel={d,r};save();renderTiles();renderRoute()}
+
+$('pick').addEventListener('click',e=>{
+  const t=e.target.closest('.tile');if(!t)return;
+  if(t.dataset.d){if(t.dataset.d!==selD)select(t.dataset.d,routesFor(t.dataset.d)[0])}
+  else if(t.dataset.r){select(selD,+t.dataset.r)}
+  else if(t.dataset.a){const k=K();if(st.a[k]===t.dataset.a)delete st.a[k];else st.a[k]=t.dataset.a;save();renderTiles()}
+});
+$('main').addEventListener('click',e=>{
+  const b=e.target.closest('button.st');
+  if(b){const i=+b.dataset.i,s=doneSet(K());s.has(i)?s.delete(i):s.add(i);setDone(s);return}
+  if(e.target.id==='undo'){const k=K(),u=undo[k];if(u&&u.length){st.p[k]=u.pop();save();renderProgress();renderTiles()}}
+  if(e.target.id==='jump'&&firstOpen)$('li'+firstOpen.i).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+});
+$('main').addEventListener('change',e=>{
+  const t=e.target;if(!t.matches('.thru input'))return;
+  const gi=+t.dataset.i,s=doneSet(K());
+  for(let i=0;i<=gi;i++)t.checked?s.add(i):s.delete(i);
+  setDone(s);
+});
+$('all').addEventListener('change',e=>{
+  const s=new Set();if(e.target.checked)P[K()].steps.forEach(x=>s.add(x.i));setDone(s);
+});
+const toCur=()=>{if(firstOpen)$('li'+firstOpen.i).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('next').addEventListener('click',()=>{if(!firstOpen)return;const s=doneSet(K());s.add(firstOpen.i);setDone(s);toCur()});
+$('chg').addEventListener('click',()=>$('pick').scrollIntoView({block:'start'}));
+$('go').addEventListener('click',()=>{$('welcome').hidden=true;$('app').hidden=false;window.scrollTo(0,0)});
+
+renderTiles();renderRoute();
+}
+</script>
+</body>
+</html>
