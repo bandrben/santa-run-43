@@ -118,6 +118,9 @@ header.top .hbtn svg{width:26px;height:26px}
 .slot{font:800 20px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
 .card select,.card input{font:600 16px Barlow,sans-serif;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
 .card input[type=date]{width:auto;min-width:160px}
+.share label{display:flex;flex-direction:column;gap:4px}.share label b{font:700 18px Barlow,sans-serif}.share label span{font-size:14px;color:var(--mute)}
+.srow2{display:flex;gap:8px;margin-top:10px}.srow2 input{flex:1;font-size:14px}
+.srow2 button{flex:none;font:700 16px Barlow,sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
 #smsg{min-height:1.4em;margin:12px 0 0;font-weight:600;color:var(--red)}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
 </style>
@@ -169,6 +172,8 @@ header.top .hbtn svg{width:26px;height:26px}
   <div class="wrap pad sbody">
     <p class="note">Set the date for each night, then pick the route for each slot and the truck that runs it. Choosing a route or truck that's already in use swaps the two, so every night always has 3 routes.</p>
     <div id="nightsCfg"></div>
+    <div class="card share"><label for="slink"><b>Share these settings</b><span>The page address always holds the nights, routes and trucks. Send this link to the crew so their app opens with the same setup.</span></label>
+      <div class="srow2"><input id="slink" readonly><button type="button" id="copy">Copy</button></div></div>
     <p id="smsg" role="status"></p>
     <div class="foot"><button type="button" class="warn" id="defaults">Reset nights &amp; routes</button><button type="button" class="warn" id="clearAll">Clear all progress &amp; trucks</button></div>
   </div>
@@ -834,7 +839,7 @@ L New Village Rd
 ! Route ends – back to Station 43`
 };
 const APPS=["Engine 43","Ladder 43","Brush 43"];
-const DEF=[{date:'2027-12-16',routes:[1,2,3]},{date:'2027-12-17',routes:[4,5,6]},{date:'2027-12-18',routes:[7,8,9]}];
+const DEF=[{date:'2027-12-16',routes:[1,2,3],trucks:['','','']},{date:'2027-12-17',routes:[4,5,6],trucks:['','','']},{date:'2027-12-18',routes:[7,8,9],trucks:['','','']}];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const dObj=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const wday=s=>WD[dObj(s).getDay()];
@@ -862,9 +867,25 @@ const rname=r=>{const b=P[r].blocks.find(b=>b.title&&!/^from station/i.test(b.ti
 // storage
 const SK='santarun43-v1';
 const validCfg=c=>Array.isArray(c)&&c.length===3&&c.every(n=>n&&isDate(n.date)&&Array.isArray(n.routes)&&n.routes.length===3)&&c.flatMap(n=>n.routes).sort((a,b)=>a-b).join()===ROUTES.join();
-let st={p:{},a:{},sel:null,cfg:clone(DEF)};
-try{const v=JSON.parse(localStorage.getItem(SK));if(v&&typeof v==='object')st={p:v.p||{},a:v.a||{},sel:v.sel||null,cfg:validCfg(v.cfg)?v.cfg:clone(DEF)}}catch(e){}
-function save(){try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
+const okTrucks=n=>Array.isArray(n.trucks)&&n.trucks.length===3&&n.trucks.every(t=>t===''||APPS.includes(t))&&new Set(n.trucks.filter(Boolean)).size===n.trucks.filter(Boolean).length;
+// URL config: ?c= then 12 chars per night: YYMMDD + 3 route digits + 3 truck letters (E/L/B, x = none)
+const TC={'Engine 43':'E','Ladder 43':'L','Brush 43':'B'},CT={E:'Engine 43',L:'Ladder 43',B:'Brush 43',x:''};
+const enc=c=>c.map(n=>n.date.slice(2).replace(/-/g,'')+n.routes.join('')+n.trucks.map(t=>TC[t]||'x').join('')).join('');
+function dec(s){
+  if(!/^(\d{6}[1-9]{3}[ELBx]{3}){3}$/.test(s||''))return null;
+  const c=[0,1,2].map(i=>{const q=s.slice(i*12,i*12+12);return{date:'20'+q.slice(0,2)+'-'+q.slice(2,4)+'-'+q.slice(4,6),routes:[...q.slice(6,9)].map(Number),trucks:[...q.slice(9,12)].map(x=>CT[x])}});
+  const real=d=>{const o=dObj(d);return o.getMonth()+1===+d.slice(5,7)&&o.getDate()===+d.slice(8,10)};
+  return validCfg(c)&&c.every(n=>real(n.date)&&okTrucks(n))&&new Set(c.map(n=>n.date)).size===3?c:null;
+}
+function writeURL(){try{const u=new URL(location.href);u.searchParams.set('c',enc(st.cfg));history.replaceState(history.state,'',u)}catch(e){}}
+const shareURL=()=>{try{const u=new URL(location.href);u.searchParams.set('c',enc(st.cfg));u.hash='';return u.href}catch(e){return ''}};
+let st={p:{},sel:null,cfg:clone(DEF)};
+try{const v=JSON.parse(localStorage.getItem(SK));if(v&&typeof v==='object'){st.p=v.p||{};st.sel=v.sel||null;
+  if(validCfg(v.cfg)){st.cfg=v.cfg;for(const n of st.cfg)if(!okTrucks(n))n.trucks=n.routes.map(r=>(v.a&&v.a[keyOf(n.date,r)])||'').map((t,i,a)=>APPS.includes(t)&&a.indexOf(t)===i?t:'')}}}catch(e){}
+{let q=null;try{q=new URLSearchParams(location.search).get('c')}catch(e){}const fromUrl=dec(q);if(fromUrl)st.cfg=fromUrl}
+function save(){try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}writeURL()}
+const truckOf=(d,r)=>{const n=st.cfg.find(n=>n.date===d);return n?n.trucks[n.routes.indexOf(r)]||'':''};
+function setTruck(n,si,v){const cur=n.trucks[si];if(v){const j=n.trucks.indexOf(v);if(j>-1&&j!==si)n.trucks[j]=cur}n.trucks[si]=v}
 const routesFor=d=>(st.cfg.find(n=>n.date===d)||{routes:[]}).routes;
 const year=()=>st.cfg[0].date.slice(0,4);
 
@@ -890,9 +911,9 @@ function renderYear(){$('yr1').textContent='Operation Santa '+year()+' route tra
 function renderTiles(){
   $('dates').innerHTML=st.cfg.map(n=>{const d=n.date,done=n.routes.filter(r=>pctOf(d,r)===100).length;
     return `<button type="button" class="tile${d===selD?' sel':''}" data-d="${d}" aria-pressed="${d===selD}"><b>${wday(d)}</b><small>(${md(d)})</small><small>${done} of ${n.routes.length} done</small></button>`}).join('');
-  $('routes').innerHTML=routesFor(selD).map(r=>{const p=pctOf(selD,r),a=st.a[keyOf(selD,r)];
+  $('routes').innerHTML=routesFor(selD).map(r=>{const p=pctOf(selD,r),a=truckOf(selD,r);
     return `<button type="button" class="tile${r===selR?' sel':''}" data-r="${r}" aria-pressed="${r===selR}"><b>Route #${r}</b><small>${p}%${a?' · '+esc(a):''}</small><div class="mini"><i style="width:${p}%"></i></div></button>`}).join('');
-  const a=st.a[K()];
+  const a=truckOf(selD,selR);
   $('appH').textContent='Apparatus for Route #'+selR;
   $('apps').innerHTML=APPS.map(x=>`<button type="button" class="tile app${a===x?' sel':''}" data-a="${x}" aria-pressed="${a===x}"><b>${x}</b></button>`).join('');
 }
@@ -933,7 +954,7 @@ $('pick').addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t)return;
   if(t.dataset.d){if(t.dataset.d!==selD)select(t.dataset.d,routesFor(t.dataset.d)[0])}
   else if(t.dataset.r){select(selD,+t.dataset.r)}
-  else if(t.dataset.a){const k=K();if(st.a[k]===t.dataset.a)delete st.a[k];else{for(const r of routesFor(selD))if(st.a[keyOf(selD,r)]===t.dataset.a)delete st.a[keyOf(selD,r)];st.a[k]=t.dataset.a}save();renderTiles()}
+  else if(t.dataset.a){const n=st.cfg.find(n=>n.date===selD),si=n.routes.indexOf(selR);setTruck(n,si,n.trucks[si]===t.dataset.a?'':t.dataset.a);save();renderTiles()}
 });
 $('main').addEventListener('click',e=>{
   const b=e.target.closest('button.st');
@@ -961,29 +982,29 @@ function renderSettings(){
   $('nightsCfg').innerHTML=st.cfg.map((n,ni)=>`<div class="card">
     <div class="ntop"><label for="date${ni}"><span>Night ${ni+1}</span><b>${wday(n.date)}</b></label><input type="date" id="date${ni}" data-ni="${ni}" value="${n.date}"></div>
     <div class="srow hd"><span></span><span>Route</span><span>Truck</span></div>
-    ${n.routes.map((r,si)=>{const a=st.a[keyOf(n.date,r)]||'';return `<div class="srow"><span class="slot">${si+1}</span>
+    ${n.routes.map((r,si)=>{const a=n.trucks[si]||'';return `<div class="srow"><span class="slot">${si+1}</span>
       <select class="rsel" id="r${ni}-${si}" data-ni="${ni}" data-si="${si}" aria-label="Night ${ni+1} route slot ${si+1}">${ROUTES.map(x=>`<option value="${x}"${x===r?' selected':''}>#${x}${rname(x)?' · '+esc(rname(x)):''}</option>`).join('')}</select>
       <select class="asel" id="a${ni}-${si}" data-ni="${ni}" data-si="${si}" aria-label="Truck for Route #${r}"><option value="">No truck</option>${APPS.map(x=>`<option${x===a?' selected':''}>${x}</option>`).join('')}</select></div>`}).join('')}
   </div>`).join('');
+  $('slink').value=shareURL();
 }
+$('copy').addEventListener('click',async()=>{const v=$('slink').value;try{await navigator.clipboard.writeText(v);$('smsg').textContent='Link copied.'}catch(e){$('slink').focus();$('slink').select();$('smsg').textContent='Couldn’t copy automatically. The link is selected, so copy it from the box.'}});
 $('settings').addEventListener('change',e=>{
   const t=e.target,ni=+t.dataset.ni,si=+t.dataset.si;undo={};
   if(t.type==='date'){
     const n=st.cfg[ni],od=n.date,nd=t.value;
     if(!isDate(nd)||st.cfg.some((m,j)=>j!==ni&&m.date===nd)){t.value=od;$('smsg').textContent=isDate(nd)?'Another night already uses that date.':'';return}
-    for(const r of n.routes){for(const o of[st.p,st.a]){const v=o[keyOf(od,r)];delete o[keyOf(od,r)];setv(o,keyOf(nd,r),v)}}
+    for(const r of n.routes){const v=st.p[keyOf(od,r)];delete st.p[keyOf(od,r)];setv(st.p,keyOf(nd,r),v)}
     if(selD===od)selD=nd;n.date=nd;$('smsg').textContent='';
   }else if(t.classList.contains('rsel')){
     const nr=+t.value,ndt=st.cfg[ni].date,orr=st.cfg[ni].routes[si];if(nr===orr)return;
     const nj=st.cfg.findIndex(n=>n.routes.includes(nr)),sj=st.cfg[nj].routes.indexOf(nr),odt=st.cfg[nj].date;
-    const aI=st.a[keyOf(ndt,orr)],aJ=st.a[keyOf(odt,nr)],pN=st.p[keyOf(odt,nr)],pO=st.p[keyOf(ndt,orr)];
-    for(const o of[st.a,st.p]){delete o[keyOf(ndt,orr)];delete o[keyOf(odt,nr)]}
+    const pN=st.p[keyOf(odt,nr)],pO=st.p[keyOf(ndt,orr)];
+    delete st.p[keyOf(ndt,orr)];delete st.p[keyOf(odt,nr)];
     st.cfg[ni].routes[si]=nr;st.cfg[nj].routes[sj]=orr;
-    setv(st.a,keyOf(ndt,nr),aI);setv(st.a,keyOf(odt,orr),aJ);setv(st.p,keyOf(ndt,nr),pN);setv(st.p,keyOf(odt,orr),pO);
+    setv(st.p,keyOf(ndt,nr),pN);setv(st.p,keyOf(odt,orr),pO);
   }else if(t.classList.contains('asel')){
-    const n=st.cfg[ni],r=n.routes[si],cur=st.a[keyOf(n.date,r)];
-    if(t.value)n.routes.forEach((x,j)=>{if(j!==si&&st.a[keyOf(n.date,x)]===t.value)setv(st.a,keyOf(n.date,x),cur)});
-    setv(st.a,keyOf(n.date,r),t.value||undefined);
+    setTruck(st.cfg[ni],si,t.value);
   }
   save();renderSettings();
 });
@@ -993,7 +1014,7 @@ function arm(b,label,fn){
   setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=label;b.classList.remove('go')}},4000);
 }
 $('defaults').addEventListener('click',e=>arm(e.target,'Reset nights & routes',()=>{st.cfg=clone(DEF);undo={};save();renderSettings();$('smsg').textContent='Nights and routes reset to the defaults.'}));
-$('clearAll').addEventListener('click',e=>arm(e.target,'Clear all progress & trucks',()=>{st.p={};st.a={};undo={};save();renderSettings();$('smsg').textContent='All progress and truck assignments cleared.'}));
+$('clearAll').addEventListener('click',e=>arm(e.target,'Clear all progress & trucks',()=>{st.p={};st.cfg.forEach(n=>n.trucks=['','','']);undo={};save();renderSettings();$('smsg').textContent='All progress and truck assignments cleared.'}));
 $('gear').addEventListener('click',()=>{$('smsg').textContent='';renderSettings();$('app').hidden=true;$('settings').hidden=false;window.scrollTo(0,0)});
 $('sdone').addEventListener('click',()=>{$('settings').hidden=true;$('app').hidden=false;renderAll();window.scrollTo(0,0)});
 
