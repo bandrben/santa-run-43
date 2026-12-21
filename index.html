@@ -101,6 +101,24 @@ li.cur{background:var(--hl)}
 .foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .foot button{font:600 16px Barlow,sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer}
 .foot button:disabled{opacity:.45;cursor:default}
+.foot button.warn{border-color:var(--red);color:var(--red)}
+.foot button.go{background:var(--red);border-color:var(--red);color:#fff}
+.hbtn{all:unset;box-sizing:border-box;margin-left:auto;flex:none;cursor:pointer;min-width:48px;min-height:48px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font:700 18px/1 Barlow,sans-serif;color:#fff}
+.hbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header.top .hbtn svg{width:26px;height:26px}
+.sbody{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.sbody>.note{margin-top:16px}
+.card{background:var(--tile);border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.ntop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ntop label{display:flex;flex-direction:column}
+.ntop label span{font:600 13px Barlow,sans-serif;color:var(--mute)}
+.ntop label b{font:800 26px/1.05 "Barlow Condensed",sans-serif;color:var(--red)}
+.srow{display:grid;grid-template-columns:22px minmax(0,1.5fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.srow.hd{margin-top:12px;font:600 13px Barlow,sans-serif;color:var(--mute)}
+.slot{font:800 20px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
+.card select,.card input{font:600 16px Barlow,sans-serif;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+.card input[type=date]{width:auto;min-width:160px}
+#smsg{min-height:1.4em;margin:12px 0 0;font-weight:600;color:var(--red)}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
 </style>
 </head>
@@ -115,7 +133,7 @@ li.cur{background:var(--hl)}
     <text y="17" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="50">43</text>
   </svg>
   <h1>Santa Run 43</h1>
-  <p>Operation Santa 2026 route tracker</p>
+  <p id="yr1">Operation Santa 2027 route tracker</p>
   <p class="co">West Windsor Volunteer Fire Co. #1 · Station 43</p>
   <button id="go" type="button">Get started</button>
 </section>
@@ -123,7 +141,8 @@ li.cur{background:var(--hl)}
 <div id="app" hidden>
   <header class="top pad">
     <svg viewBox="-110 -110 220 220" aria-hidden="true"><use href="#arm"/><use href="#arm" transform="rotate(90)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(270)"/><circle r="44" fill="#c8102e" stroke="#fff" stroke-width="9"/><text y="20" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="58">43</text></svg>
-    <div><b>Santa Run 43</b><span>Operation Santa 2026</span></div>
+    <div><b>Santa Run 43</b><span id="yr2">Operation Santa 2027</span></div>
+    <button type="button" class="hbtn" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff"><rect x="10.3" y="1.5" width="3.4" height="5" rx="1"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10.3" y="1.5" width="3.4" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff" stroke-width="3"/></svg></button>
   </header>
   <div class="wrap pad" id="pick">
     <h3>Night</h3><div class="tiles" id="dates"></div>
@@ -141,10 +160,24 @@ li.cur{background:var(--hl)}
   <main class="wrap pad" id="main"></main>
 </div>
 
+<div id="settings" hidden>
+  <header class="top pad">
+    <svg viewBox="-110 -110 220 220" aria-hidden="true"><use href="#arm"/><use href="#arm" transform="rotate(90)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(270)"/><circle r="44" fill="#c8102e" stroke="#fff" stroke-width="9"/><text y="20" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="58">43</text></svg>
+    <div><b>Settings</b><span>Nights, routes &amp; trucks</span></div>
+    <button type="button" class="hbtn" id="sdone">Done</button>
+  </header>
+  <div class="wrap pad sbody">
+    <p class="note">Set the date for each night, then pick the route for each slot and the truck that runs it. Choosing a route or truck that's already in use swaps the two, so every night always has 3 routes.</p>
+    <div id="nightsCfg"></div>
+    <p id="smsg" role="status"></p>
+    <div class="foot"><button type="button" class="warn" id="defaults">Reset nights &amp; routes</button><button type="button" class="warn" id="clearAll">Clear all progress &amp; trucks</button></div>
+  </div>
+</div>
+
 <script>
 {
 const R={
-"12/17|1":`# Princeton Chase
+"1":`# Princeton Chase
 ~ From Station 43
 L South Mill Rd
 R Village Rd West
@@ -216,7 +249,7 @@ R Cardinal Flower Ln|Go around Cardinal
 R Grande Blvd|Turn lights off
 R Village Road East
 ! Route ends – back to Station 43`,
-"12/17|2":`# From Station 43
+"2":`# From Station 43
 L South Mill Rd
 L Village Rd East
 R Edinburg Rd
@@ -290,7 +323,7 @@ L Southfield Rd
 L Village Rd East|Turn lights on @ Grovers Farm
 - Cross Edinburg Rd|Past Dutch Neck School
 ! Route ends – back to Station 43`,
-"12/17|3":`# From Station 43
+"3":`# From Station 43
 L South Mill Rd
 L Village Rd East
 R Southfield Rd
@@ -376,7 +409,7 @@ L Norfolk Dr
 L Millbrook Dr
 R Stockton Lane|Turn lights off
 ! Route ends – back to Station 43`,
-"12/18|4":`# From Station 43
+"4":`# From Station 43
 L South Mill Rd
 L Village Rd East
 R Southfield Rd
@@ -441,7 +474,7 @@ L Priory Rd
 L Haverford Rd
 R Southfield Rd|Turn lights off
 ! Route ends – back to Station 43`,
-"12/18|5":`# Hunters Run
+"5":`# Hunters Run
 ~ From Station 43
 ! Route starts – lights on
 R South Mill Rd
@@ -530,7 +563,7 @@ L Lanwin Blvd
 R Quail Ridge
 L Lanwin Blvd
 ! Route ends – back to Station 43`,
-"12/18|6":`# Rabbit Hill Rd & Dey Farm
+"6":`# Rabbit Hill Rd & Dey Farm
 ~ From Station 43
 R South Mill Rd
 L South Mill Rd
@@ -608,7 +641,7 @@ L Endicott Ln
 L Ayres Way
 R Southfield Rd
 ! Route ends – back to Station 43`,
-"12/19|7":`# From Station 43
+"7":`# From Station 43
 R South Mill Rd
 L South Mill Rd
 ! Route starts
@@ -660,7 +693,7 @@ R Remington Cir
 R Sheridan Dr|Turn lights off
 L Southfield Rd
 ! Route ends – back to Station 43`,
-"12/19|8":`# From Station 43
+"8":`# From Station 43
 ! Route starts
 L South Mill Rd
 R Village Rd West
@@ -731,7 +764,7 @@ L Van Wyck Dr
 L Rumford Way
 R South Mill Rd|Turn lights off
 ! Route ends – back to Station 43`,
-"12/19|9":`# Dutchneck, Windsor Hunt, Le Parc I & II, Village Rd West, South Mill Ct, Sunrise 2
+"9":`# Dutchneck, Windsor Hunt, Le Parc I & II, Village Rd West, South Mill Ct, Sunrise 2
 ~ From Station 43
 L South Mill Rd
 R Village Rd West
@@ -800,10 +833,15 @@ R Greenfield Dr N
 L New Village Rd
 ! Route ends – back to Station 43`
 };
-const DATES=[["12/17","Thursday"],["12/18","Friday"],["12/19","Saturday"]];
 const APPS=["Engine 43","Ladder 43","Brush 43"];
+const DEF=[{date:'2027-12-16',routes:[1,2,3]},{date:'2027-12-17',routes:[4,5,6]},{date:'2027-12-18',routes:[7,8,9]}];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dObj=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const wday=s=>WD[dObj(s).getDay()];
+const md=s=>s.slice(5,7)+'/'+s.slice(8,10);
 const keyOf=(d,r)=>d+'|'+r;
-const routesFor=d=>Object.keys(R).filter(k=>k.startsWith(d+'|')).map(k=>+k.split('|')[1]).sort((a,b)=>a-b);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const isDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
 
 // parse
 const P={};
@@ -818,23 +856,27 @@ for(const k in R){
   }
   P[k]={blocks,steps};
 }
+const ROUTES=Object.keys(P).map(Number).sort((a,b)=>a-b);
+const rname=r=>{const b=P[r].blocks.find(b=>b.title&&!/^from station/i.test(b.title));return b?b.title:''};
 
 // storage
 const SK='santarun43-v1';
-let st={p:{},a:{},sel:null};
-try{const v=JSON.parse(localStorage.getItem(SK));if(v&&typeof v==='object')st={p:v.p||{},a:v.a||{},sel:v.sel||null}}catch(e){}
-// bring over Friday Route 6 progress from the earlier single-route page
-try{const old=JSON.parse(localStorage.getItem('route6-1218'));if(old&&!st.p['12/18|6']){const off=[0,6,22];const arr=Object.keys(old).map(id=>{const[a,b]=id.split('-').map(Number);return off[a]+b}).filter(n=>n>=0&&n<P['12/18|6'].steps.length);if(arr.length)st.p['12/18|6']=arr;localStorage.removeItem('route6-1218')}}catch(e){}
+const validCfg=c=>Array.isArray(c)&&c.length===3&&c.every(n=>n&&isDate(n.date)&&Array.isArray(n.routes)&&n.routes.length===3)&&c.flatMap(n=>n.routes).sort((a,b)=>a-b).join()===ROUTES.join();
+let st={p:{},a:{},sel:null,cfg:clone(DEF)};
+try{const v=JSON.parse(localStorage.getItem(SK));if(v&&typeof v==='object')st={p:v.p||{},a:v.a||{},sel:v.sel||null,cfg:validCfg(v.cfg)?v.cfg:clone(DEF)}}catch(e){}
 function save(){try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}}
+const routesFor=d=>(st.cfg.find(n=>n.date===d)||{routes:[]}).routes;
+const year=()=>st.cfg[0].date.slice(0,4);
 
 let selD,selR;
-{const t=new Date(),md=String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0');
- if(st.sel&&R[keyOf(st.sel.d,st.sel.r)]){selD=st.sel.d;selR=st.sel.r}
- else{selD=DATES.some(d=>d[0]===md)?md:DATES[0][0];selR=routesFor(selD)[0]}}
-const undo={};
+{const t=new Date(),today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+ if(st.sel&&routesFor(st.sel.d).includes(st.sel.r)){selD=st.sel.d;selR=st.sel.r}
+ else{selD=st.cfg.some(n=>n.date===today)?today:st.cfg[0].date;selR=routesFor(selD)[0]}}
+function fixSel(){if(!st.cfg.some(n=>n.date===selD))selD=st.cfg[0].date;if(!routesFor(selD).includes(selR))selR=routesFor(selD)[0];st.sel={d:selD,r:selR}}
+let undo={};
 const K=()=>keyOf(selD,selR);
 const doneSet=k=>new Set(st.p[k]||[]);
-const pctOf=k=>{const n=(st.p[k]||[]).length,t=P[k].steps.length;return Math.round(n/t*100)};
+const pctOf=(d,r)=>Math.round((st.p[keyOf(d,r)]||[]).length/P[r].steps.length*100);
 function setDone(set,pushUndo=true){const k=K();if(pushUndo)(undo[k]=undo[k]||[]).push(st.p[k]?st.p[k].slice():[]);st.p[k]=[...set].sort((a,b)=>a-b);save();renderProgress();renderTiles()}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -844,17 +886,18 @@ const lbl={R:'Right on ',L:'Left on ',X:'',U:''};
 const noteHtml=nt=>nt.split(' · ').map(p=>/light/i.test(p)?`<i>${esc(p)}</i>`:esc(p)).join(' · ');
 const $=id=>document.getElementById(id);
 
+function renderYear(){$('yr1').textContent='Operation Santa '+year()+' route tracker';$('yr2').textContent='Operation Santa '+year()}
 function renderTiles(){
-  $('dates').innerHTML=DATES.map(([d,w])=>{const rs=routesFor(d),done=rs.filter(r=>pctOf(keyOf(d,r))===100).length;
-    return `<button type="button" class="tile${d===selD?' sel':''}" data-d="${d}" aria-pressed="${d===selD}"><b>${w}</b><small>(${d})</small><small>${done} of ${rs.length} done</small></button>`}).join('');
-  $('routes').innerHTML=routesFor(selD).map(r=>{const k=keyOf(selD,r),p=pctOf(k),a=st.a[k];
+  $('dates').innerHTML=st.cfg.map(n=>{const d=n.date,done=n.routes.filter(r=>pctOf(d,r)===100).length;
+    return `<button type="button" class="tile${d===selD?' sel':''}" data-d="${d}" aria-pressed="${d===selD}"><b>${wday(d)}</b><small>(${md(d)})</small><small>${done} of ${n.routes.length} done</small></button>`}).join('');
+  $('routes').innerHTML=routesFor(selD).map(r=>{const p=pctOf(selD,r),a=st.a[keyOf(selD,r)];
     return `<button type="button" class="tile${r===selR?' sel':''}" data-r="${r}" aria-pressed="${r===selR}"><b>Route #${r}</b><small>${p}%${a?' · '+esc(a):''}</small><div class="mini"><i style="width:${p}%"></i></div></button>`}).join('');
   const a=st.a[K()];
   $('appH').textContent='Apparatus for Route #'+selR;
   $('apps').innerHTML=APPS.map(x=>`<button type="button" class="tile app${a===x?' sel':''}" data-a="${x}" aria-pressed="${a===x}"><b>${x}</b></button>`).join('');
 }
 function renderRoute(){
-  const k=K(),{blocks}=P[k];
+  const {blocks}=P[selR];
   $('main').innerHTML=blocks.map((b,bi)=>{
     const n=b.items.filter(x=>x.t==='step');
     return `<section>${b.title?`<h2>${esc(b.title)}${n.length?`<span id="c${bi}"></span>`:''}</h2>`:''}${b.items.map(x=>{
@@ -862,13 +905,12 @@ function renderRoute(){
       if(x.t==='ban')return `<div class="banner">${esc(x.text)}</div>`;
       return `<ul><li id="li${x.i}"><button class="st" type="button" data-i="${x.i}" aria-pressed="false" aria-label="${esc(lbl[x.d]+x.nm)}"><span class="box">${ck}</span><span class="dir${x.d==='R'||x.d==='L'?'':' x'}">${sym[x.d]}</span><span class="nm">${esc(x.nm)}${x.nt?`<em>${noteHtml(x.nt)}</em>`:''}</span></button><label class="thru"><input type="checkbox" id="t${x.i}" data-i="${x.i}" aria-label="Mark all steps through ${esc(x.nm)}"><span>Thru here</span></label></li></ul>`}).join('')}</section>`}).join('')+
     `<div class="foot"><button type="button" id="undo">Undo last</button><button type="button" id="jump">Jump to next</button></div>`;
-  const d=DATES.find(x=>x[0]===selD);
-  $('which').textContent='Route #'+selR+' · '+d[1]+' ('+selD+')';
+  $('which').textContent='Route #'+selR+' · '+wday(selD)+' ('+md(selD)+')';
   renderProgress();
 }
 let firstOpen=null;
 function renderProgress(){
-  const k=K(),{steps,blocks}=P[k],set=doneSet(k);
+  const k=K(),{steps,blocks}=P[selR],set=doneSet(k);
   let pre=true;firstOpen=null;
   for(const s of steps){const on=set.has(s.i);if(!on&&!firstOpen)firstOpen=s;pre=pre&&on;
     const li=$('li'+s.i);li.classList.toggle('on',on);li.classList.remove('cur');
@@ -885,18 +927,19 @@ function renderProgress(){
   const u=$('undo');if(u)u.disabled=!(undo[k]&&undo[k].length);
 }
 function select(d,r){selD=d;selR=r;st.sel={d,r};save();renderTiles();renderRoute()}
+function renderAll(){fixSel();save();renderYear();renderTiles();renderRoute()}
 
 $('pick').addEventListener('click',e=>{
   const t=e.target.closest('.tile');if(!t)return;
   if(t.dataset.d){if(t.dataset.d!==selD)select(t.dataset.d,routesFor(t.dataset.d)[0])}
   else if(t.dataset.r){select(selD,+t.dataset.r)}
-  else if(t.dataset.a){const k=K();if(st.a[k]===t.dataset.a)delete st.a[k];else st.a[k]=t.dataset.a;save();renderTiles()}
+  else if(t.dataset.a){const k=K();if(st.a[k]===t.dataset.a)delete st.a[k];else{for(const r of routesFor(selD))if(st.a[keyOf(selD,r)]===t.dataset.a)delete st.a[keyOf(selD,r)];st.a[k]=t.dataset.a}save();renderTiles()}
 });
 $('main').addEventListener('click',e=>{
   const b=e.target.closest('button.st');
   if(b){const i=+b.dataset.i,s=doneSet(K());s.has(i)?s.delete(i):s.add(i);setDone(s);return}
   if(e.target.id==='undo'){const k=K(),u=undo[k];if(u&&u.length){st.p[k]=u.pop();save();renderProgress();renderTiles()}}
-  if(e.target.id==='jump'&&firstOpen)$('li'+firstOpen.i).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  if(e.target.id==='jump')toCur();
 });
 $('main').addEventListener('change',e=>{
   const t=e.target;if(!t.matches('.thru input'))return;
@@ -905,14 +948,56 @@ $('main').addEventListener('change',e=>{
   setDone(s);
 });
 $('all').addEventListener('change',e=>{
-  const s=new Set();if(e.target.checked)P[K()].steps.forEach(x=>s.add(x.i));setDone(s);
+  const s=new Set();if(e.target.checked)P[selR].steps.forEach(x=>s.add(x.i));setDone(s);
 });
 const toCur=()=>{if(firstOpen)$('li'+firstOpen.i).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('next').addEventListener('click',()=>{if(!firstOpen)return;const s=doneSet(K());s.add(firstOpen.i);setDone(s);toCur()});
 $('chg').addEventListener('click',()=>$('pick').scrollIntoView({block:'start'}));
 $('go').addEventListener('click',()=>{$('welcome').hidden=true;$('app').hidden=false;window.scrollTo(0,0)});
 
-renderTiles();renderRoute();
+// settings
+const setv=(o,k,v)=>{if(v===undefined)delete o[k];else o[k]=v};
+function renderSettings(){
+  $('nightsCfg').innerHTML=st.cfg.map((n,ni)=>`<div class="card">
+    <div class="ntop"><label for="date${ni}"><span>Night ${ni+1}</span><b>${wday(n.date)}</b></label><input type="date" id="date${ni}" data-ni="${ni}" value="${n.date}"></div>
+    <div class="srow hd"><span></span><span>Route</span><span>Truck</span></div>
+    ${n.routes.map((r,si)=>{const a=st.a[keyOf(n.date,r)]||'';return `<div class="srow"><span class="slot">${si+1}</span>
+      <select class="rsel" id="r${ni}-${si}" data-ni="${ni}" data-si="${si}" aria-label="Night ${ni+1} route slot ${si+1}">${ROUTES.map(x=>`<option value="${x}"${x===r?' selected':''}>#${x}${rname(x)?' · '+esc(rname(x)):''}</option>`).join('')}</select>
+      <select class="asel" id="a${ni}-${si}" data-ni="${ni}" data-si="${si}" aria-label="Truck for Route #${r}"><option value="">No truck</option>${APPS.map(x=>`<option${x===a?' selected':''}>${x}</option>`).join('')}</select></div>`}).join('')}
+  </div>`).join('');
+}
+$('settings').addEventListener('change',e=>{
+  const t=e.target,ni=+t.dataset.ni,si=+t.dataset.si;undo={};
+  if(t.type==='date'){
+    const n=st.cfg[ni],od=n.date,nd=t.value;
+    if(!isDate(nd)||st.cfg.some((m,j)=>j!==ni&&m.date===nd)){t.value=od;$('smsg').textContent=isDate(nd)?'Another night already uses that date.':'';return}
+    for(const r of n.routes){for(const o of[st.p,st.a]){const v=o[keyOf(od,r)];delete o[keyOf(od,r)];setv(o,keyOf(nd,r),v)}}
+    if(selD===od)selD=nd;n.date=nd;$('smsg').textContent='';
+  }else if(t.classList.contains('rsel')){
+    const nr=+t.value,ndt=st.cfg[ni].date,orr=st.cfg[ni].routes[si];if(nr===orr)return;
+    const nj=st.cfg.findIndex(n=>n.routes.includes(nr)),sj=st.cfg[nj].routes.indexOf(nr),odt=st.cfg[nj].date;
+    const aI=st.a[keyOf(ndt,orr)],aJ=st.a[keyOf(odt,nr)],pN=st.p[keyOf(odt,nr)],pO=st.p[keyOf(ndt,orr)];
+    for(const o of[st.a,st.p]){delete o[keyOf(ndt,orr)];delete o[keyOf(odt,nr)]}
+    st.cfg[ni].routes[si]=nr;st.cfg[nj].routes[sj]=orr;
+    setv(st.a,keyOf(ndt,nr),aI);setv(st.a,keyOf(odt,orr),aJ);setv(st.p,keyOf(ndt,nr),pN);setv(st.p,keyOf(odt,orr),pO);
+  }else if(t.classList.contains('asel')){
+    const n=st.cfg[ni],r=n.routes[si],cur=st.a[keyOf(n.date,r)];
+    if(t.value)n.routes.forEach((x,j)=>{if(j!==si&&st.a[keyOf(n.date,x)]===t.value)setv(st.a,keyOf(n.date,x),cur)});
+    setv(st.a,keyOf(n.date,r),t.value||undefined);
+  }
+  save();renderSettings();
+});
+function arm(b,label,fn){
+  if(b.dataset.arm){delete b.dataset.arm;b.textContent=label;b.classList.remove('go');fn();return}
+  b.dataset.arm=1;b.textContent='Tap again to confirm';b.classList.add('go');
+  setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=label;b.classList.remove('go')}},4000);
+}
+$('defaults').addEventListener('click',e=>arm(e.target,'Reset nights & routes',()=>{st.cfg=clone(DEF);undo={};save();renderSettings();$('smsg').textContent='Nights and routes reset to the defaults.'}));
+$('clearAll').addEventListener('click',e=>arm(e.target,'Clear all progress & trucks',()=>{st.p={};st.a={};undo={};save();renderSettings();$('smsg').textContent='All progress and truck assignments cleared.'}));
+$('gear').addEventListener('click',()=>{$('smsg').textContent='';renderSettings();$('app').hidden=true;$('settings').hidden=false;window.scrollTo(0,0)});
+$('sdone').addEventListener('click',()=>{$('settings').hidden=true;$('app').hidden=false;renderAll();window.scrollTo(0,0)});
+
+renderAll();
 }
 </script>
 </body>
